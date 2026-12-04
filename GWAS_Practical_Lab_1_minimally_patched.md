@@ -141,9 +141,12 @@ We can also make a histogram as before.
 
 ```
 hist(missing_snp_df$Missing_Proportion, main="Histogram of SNP Missingness", xlab="Missing Proportion", ylab="Number of SNPs")
+```
 
-# Remove SNPs with more than 2% missingness, retaining the first six metadata columns
-genetic_matrix_3 <- genetic_matrix_2[, c(1:6, which(snp_missingness <= 0.02) + 6)]
+We will want to keep our first six columns, as well as the SNP passing our filter. We can define which columns to keep:
+
+```
+columns_to_keep <- c(1:6, which(snp_missingness <= 0.02) + 6)
 ```
 
 - [ ] **Lab Task 3: Remove SNPs with more than 2% missingness**
@@ -252,12 +255,10 @@ shared_columns <- intersect(colnames(genetic_matrix_6)[7:ncol(genetic_matrix_6)]
 We will subset both matrices to keep only the shared SNPs. Before combining them, we will remove any individuals from the global dataset whose IID is already present in our sample. We will then combine the individuals by rows.
 
 ```
-# Keep the first six metadata columns and the shared SNPs
+#Keep the first six columns and the shared SNPs
 genetic_matrix_6_subset <- genetic_matrix_6[, c(1:6, match(shared_columns, colnames(genetic_matrix_6)))]
 global_matrix_subset <- global_matrix[, c(1:6, match(shared_columns, colnames(global_matrix)))]
 
-# Remove duplicate individuals from the global dataset
-global_matrix_subset <- global_matrix_subset[!global_matrix_subset$IID %in% genetic_matrix_6_subset$IID, ]
 
 # Combine the datasets by rows
 merged_matrix <- rbind(genetic_matrix_6_subset, global_matrix_subset)
@@ -279,8 +280,7 @@ Let’s redo our PCA with the merged matrix. We will calculate the first two PCS
 ```
 merged_snp_matrix <- as.matrix(merged_matrix[, 7:ncol(merged_matrix)])
 merged_snp_matrix_2 <- apply(merged_snp_matrix, 2, replace_na_with_mean)
-# Remove SNPs with zero variance before scaling
-merged_snp_matrix_2 <- merged_snp_matrix_2[, apply(merged_snp_matrix_2, 2, var) > 0]
+
 
 merged_pca_result <- prcomp(merged_snp_matrix_2, center = TRUE, scale. = TRUE, rank. = 2)
 merged_pca_scores <- as.data.frame(merged_pca_result$x)
